@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact Us - Website Integration Demo</title>
+    <style>
+        body { font-family: sans-serif; padding: 20px; max-width: 500px; margin: auto; }
+        .form-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; }
+        input { width: 100%; padding: 8px; box-sizing: border-box; }
+        button { background: #6366f1; color: white; border: none; padding: 10px 15px; cursor: pointer; border-radius: 5px; }
+        #message { margin-top: 15px; padding: 10px; border-radius: 5px; display: none; }
+        .success { background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
+        .error { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
+    </style>
+</head>
+<body>
+    <h2>Contact Us</h2>
+    <p>Submit this form to create a lead in the CRM.</p>
+    
+    <form id="contactForm">
+        <div class="form-group">
+            <label>Name</label>
+            <input type="text" name="name" required>
+        </div>
+        <div class="form-group">
+            <label>Email</label>
+            <input type="email" name="email" required>
+        </div>
+        <div class="form-group">
+            <label>Phone</label>
+            <input type="text" name="phone">
+        </div>
+        <button type="submit">Submit Inquiry</button>
+    </form>
+
+    <div id="message"></div>
+
+    <script>
+        const API_URL = 'http://localhost:5000/api/leads';
+
+        document.getElementById('contactForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            const data = {
+                name: formData.get('name'),
+                email: formData.get('email'),
+                phone: formData.get('phone'),
+                source: 'Commercial Website' // Hardcoded source
+            };
+
+            const msgDiv = document.getElementById('message');
+            msgDiv.style.display = 'block';
+            msgDiv.textContent = 'Submitting...';
+            msgDiv.className = '';
+
+            try {
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+
+                if (response.ok) {
+                    msgDiv.textContent = 'Thank you! Your inquiry has been sent to our CRM.';
+                    msgDiv.className = 'success';
+                    e.target.reset();
+                } else {
+                    throw new Error('Failed to submit');
+                }
+            } catch (err) {
+                msgDiv.textContent = 'Error connecting to CRM. Is the backend running?';
+                msgDiv.className = 'error';
+            }
+        });
+    </script>
+</body>
+</html>
